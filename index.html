@@ -721,7 +721,7 @@ async function callLLM(provider, system, messages){
   if(res.status===429 || d.error==='limit') throw new Error('ဒီနေ့အတွက် AI သုံးခွင့် ပြည့်သွားပါပြီ — မနက်ဖြန် ပြန်လာပါ (သို့) 👑 Plus ကြည့်ပါ');
   if(res.status===503 || d.error==='busy') throw new Error('AI အလုပ်များနေပါတယ် — ခဏနေမှ ပြန်စမ်းပါ');
   if(res.status===403 || d.error==='banned') throw new Error('ဒီ account ကို ပိတ်ထားပါတယ်');
-  throw new Error('AI ဆီက အဖြေ မရပါ ('+res.status+') — ပြန်စမ်းပါ');
+  throw new Error(d.error==='server' ? 'Server ပြဿနာ — '+(d.detail||res.status) : 'AI ဆီက အဖြေ မရပါ ('+res.status+') — ပြန်စမ်းပါ');
 }
 function parseJ(t){
   const m = t.match(/\{[\s\S]*\}/);
