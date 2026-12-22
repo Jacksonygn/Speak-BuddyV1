@@ -235,6 +235,7 @@ button.pri{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:
 @media (prefers-reduced-motion:reduce){.big,.big *{animation:none!important}}
 
 /* ===== v6: accounts + age groups ===== */
+.provSel{display:none!important}
 .authwrap{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;display:flex;justify-content:center;align-items:flex-start;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 .authwrap.top{z-index:110}
 .authbox{width:100%;max-width:430px}
@@ -353,10 +354,9 @@ button.pri{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:
     <li>Speak အဆင့် ပြီးရင် <b>+2</b></li></ul>
     <p>👑 Plus ဆိုရင် ရတဲ့ 💎 နှစ်ဆ။</p></div>
   <div class="card2"><h3>သုံးနည်း</h3><ul class="gl">
-    <li>AI စကားပြော (Tutor / Roleplay / Talk / Discussion) — တစ်ရက်ကို <b id="gmFree">3</b> ခါ အခမဲ့၊ ထပ်ပြောချင်ရင် <b id="gmCost">3</b> 💎</li>
-    <li>AI နဲ့ စကားလုံးသစ်ထုတ်ရင် <b>1</b> 💎</li>
-    <li>Lessons / Quiz / သိမ်းထားတဲ့ စကားလုံး review — အမြဲ အခမဲ့</li></ul>
-    <p>👑 Plus ဆိုရင် 💎 မလိုဘဲ အကန့်အသတ်မရှိ။</p></div>
+    <li>💎 က လောလောဆယ် ကြိုးစားမှုအတွက် ရမှတ်ပါ — နောက်ပိုင်း ဆုလာဘ်တွေအတွက် သုံးမယ်</li>
+    <li>AI စကားပြော ဘယ်လောက်သုံးခွင့်ရှိလဲဆိုတာ Plan (Free / Plus) အလိုက် တစ်ရက်ချင်း သတ်မှတ်ထားတယ်</li>
+    <li>Lessons / Quiz / သိမ်းထားတဲ့ စကားလုံး review — အမြဲ အခမဲ့</li></ul></div>
   <p class="note">လက်ရှိ 💎: <b id="gmNow"></b></p>
 </div>
 
@@ -383,20 +383,14 @@ button.pri{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:
 <!-- ===== SETTINGS ===== -->
 <section id="set" class="pane">
   <div class="set">
-    <label class="f">Gemini API key</label><input type="password" data-k="keys.gemini" placeholder="AIza…">
-    <label class="f">OpenAI API key</label><input type="password" data-k="keys.openai" placeholder="sk-…">
-    <label class="f">Anthropic (Claude) API key</label><input type="password" data-k="keys.anthropic" placeholder="sk-ant-…">
-    <label class="f">Gemini model</label><input data-k="models.gemini">
-    <label class="f">OpenAI model</label><input data-k="models.openai">
-    <label class="f">Claude model</label><input data-k="models.anthropic">
+    <p class="note">AI ကို server က စီမံပေးတာမို့ API key ထည့်စရာ မလိုတော့ပါဘူး 🎉</p>
     <label class="f">English level</label>
     <select data-k="level"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select>
     <label class="f">ရှင်းပြမယ့် ဘာသာ (correction / ဘာသာပြန်)</label><select data-k="lang"><option value="Burmese">မြန်မာ (Burmese)</option><option value="Thai">ไทย (Thai)</option><option value="Chinese">中文 (Chinese)</option><option value="Hindi">हिन्दी (Hindi)</option><option value="Vietnamese">Tiếng Việt</option><option value="Indonesian">Bahasa Indonesia</option><option value="Spanish">Español</option><option value="Japanese">日本語</option><option value="Korean">한국어</option><option value="English">English (simple)</option></select>
     <label class="f">Voice speed</label><input type="range" min="0.6" max="1.3" step="0.05" data-k="rate">
     <label class="f">AI discussion — AI turn ဘယ်နှခုပြောပြီးရင် auto-pause လုပ်မလဲ</label><input type="number" min="2" max="30" data-k="cap">
     <button class="pri" id="installBtn" style="display:none;margin-top:14px;width:100%">📲 App အဖြစ် ထည့်သွင်းမယ် (Home screen)</button>
-    <p class="note">API key တွေကို ဒီစက်ရဲ့ browser ထဲမှာပဲ သိမ်းထားပြီး ကိုယ်တိုင်သုံးဖို့သာ သင့်တော်တယ်။ တခြားသူတွေကို ဖြန့်ဝေမယ်ဆိုရင် key တွေကို backend server မှာထားရမယ်။<br>
-    🎤 mic က Chrome / Edge မှာ အလုပ်လုပ်တယ်။ ဖုန်းမှာ ဖိုင်ကို တိုက်ရိုက်ဖွင့်ရင် မရနိုင်ဘူး — https:// လိပ်စာနဲ့ ဖွင့်ပါ။ မရရင် keyboard ပေါ်က 🎤 (voice typing) နဲ့ပြောပြီး ➤ နှိပ်လို့ရတယ်။</p>
+    <p class="note">🎤 mic က Chrome / Edge မှာ အလုပ်လုပ်တယ်။ ဖုန်းမှာ https:// လိပ်စာနဲ့ ဖွင့်ပြီး Microphone ကို Allow လုပ်ပေးပါ။</p>
     <p class="note" id="envNote"></p>
   </div>
 </section>
@@ -410,8 +404,13 @@ button.pri{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:
 </nav>
 
 <script>
-/* ===== Speak Buddy accounts — stored on this device (no server) ===== */
+/* ===== Speak Buddy accounts — Supabase Auth (REST) + Cloudflare Worker AI proxy ===== */
 (function(){
+  const SUPA = 'https://opnddyxjpyesnafmnqbt.supabase.co';
+  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wbmRkeXhqcHllc25hZm1ucWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMDU2NTQsImV4cCI6MjExMjg4MTY1NH0.mGMBr25krBIb_FbkRJZCsIHNlYpPQ3TSkK0l-B5AMXA'; // public (anon) key
+  const API  = 'https://speakbuddy-api.english-mm.workers.dev';
+  const KEY  = 'sb_auth';
+
   const LS = {
     get(k,d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? d; }catch{ return d; } },
     set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch{ return false; } },
@@ -423,53 +422,107 @@ button.pri{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:
     adults: {id:'adults', em:'🧑‍💼', name:'Adults', range:'၁၈ နှစ်နှင့် အထက်', desc:'နေ့စဉ်ဘဝ၊ ခရီး၊ အလုပ်၊ အင်တာဗျူး၊ ဆွေးနွေးပွဲ၊ ဆရာဝန်ပြတာ စသဖြင့်'}
   };
   const el = (tag, cls, text)=>{ const e = document.createElement(tag); if(cls) e.className = cls; if(text!=null) e.textContent = text; return e; };
-  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
-  const unb64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
-  const uid = ()=> Date.now().toString(36) + Math.random().toString(36).slice(2,8);
 
-  async function hashPw(pw, saltB64, algo){
-    const useSub = (algo ? algo==='p1' : !!(window.crypto && crypto.subtle));
-    if(useSub){
-      const salt = saltB64 ? unb64(saltB64) : crypto.getRandomValues(new Uint8Array(16));
-      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
-      const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt, iterations:150000, hash:'SHA-256'}, key, 256);
-      return {salt:b64(salt), hash:b64(bits), algo:'p1'};
-    }
-    // fallback for very old webviews without WebCrypto (weaker)
-    const salt = saltB64 || Math.random().toString(36).slice(2);
-    let a = 2166136261, s = salt + '|' + pw;
-    for(let r=0;r<2000;r++) for(let i=0;i<s.length;i++){ a ^= s.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; }
-    return {salt, hash:String(a), algo:'f1'};
+  /* ---------- Supabase REST helpers ---------- */
+  async function sbFetch(path, opt, token){
+    const r = await fetch(SUPA+path, {...(opt||{}), headers:{apikey:ANON, 'Content-Type':'application/json', ...(token?{Authorization:'Bearer '+token}:{}), ...((opt&&opt.headers)||{})}});
+    let d = {}; try{ d = await r.json(); }catch{}
+    return {ok:r.ok, status:r.status, d};
+  }
+  const toUser = u => ({id:u.id, email:u.email, name:(u.user_metadata&&u.user_metadata.name) || String(u.email||'').split('@')[0], age:(u.user_metadata&&u.user_metadata.age_group) || null});
+  function saveSession(d){
+    const s = {access_token:d.access_token, refresh_token:d.refresh_token, expires_at:d.expires_at || Math.floor(Date.now()/1000)+(d.expires_in||3600), user:toUser(d.user)};
+    LS.set(KEY, s); return s;
+  }
+  function errMsg(r){
+    const d = r.d||{}, m = String(d.msg||d.error_description||d.message||d.error||'');
+    const l = m.toLowerCase();
+    if(l.includes('invalid login')) return 'Email သို့မဟုတ် စကားဝှက် မမှန်ပါ';
+    if(l.includes('not confirmed')) return 'Email ကို အတည်ပြုရန် လိုသေးတယ် — inbox ထဲက လင့်ခ်ကို နှိပ်ပါ';
+    if(l.includes('already registered')) return 'ဒီ email နဲ့ account ရှိပြီးသားပါ — Log in လုပ်ပါ';
+    if(l.includes('rate limit') || r.status===429) return 'Email ပို့တာ များလွန်းနေတယ် — ခဏနေမှ ပြန်စမ်းပါ';
+    if(l.includes('password')) return 'စကားဝှက် အားနည်းလွန်းတယ် — အနည်းဆုံး ၆ လုံး ထည့်ပါ';
+    return m || 'မအောင်မြင်ပါ — ထပ်စမ်းကြည့်ပါ';
+  }
+  const NETERR = 'အင်တာနက် ချိတ်ဆက်မှု စစ်ပါ';
+
+  /* carry over progress that already lives on this device (earlier versions) */
+  function migrate(u){
+    try{
+      const olds = LS.get('sb_users', []).filter(x=>x.email===u.email).map(x=>x.id);
+      const takeGlobal = !localStorage.getItem('sb_legacy_taken');
+      ['sb_prog','sb_vocab','sb_tr'].forEach(k=>{
+        if(localStorage.getItem(k+'@'+u.id)) return;
+        let v = null; for(const o of olds){ v = localStorage.getItem(k+'@'+o); if(v) break; }
+        if(!v && takeGlobal) v = localStorage.getItem(k);
+        if(v) localStorage.setItem(k+'@'+u.id, v);
+      });
+      if(takeGlobal) localStorage.setItem('sb_legacy_taken','1');
+    }catch{}
+  }
+  function applyAgeDefaults(age){
+    const g = GROUPS[age]; if(!g) return; const c = LS.get('speakbuddy', {});
+    if(g.level) c.level = g.level; if(g.rate) c.rate = g.rate; LS.set('speakbuddy', c);
   }
 
-  const users = ()=> LS.get('sb_users', []);
-  const saveUsers = u => LS.set('sb_users', u);
-  const session = LS.get('sb_session', null);
-  const me = session ? users().find(u=>u.id===session) : null;
-
+  /* ---------- public API ---------- */
+  const session0 = LS.get(KEY, null);
+  let refreshing = null;
   const SB = window.SB = {
-    groups: GROUPS,
-    user: me ? {id:me.id, name:me.name, email:me.email, age:me.age} : null,
-    logout(){ LS.del('sb_session'); location.reload(); },
-    setAge(age){
-      const all = users(), u = all.find(x=>x.id===(SB.user&&SB.user.id)); if(!u||!GROUPS[age]) return;
-      u.age = age; saveUsers(all); applyAgeDefaults(age); location.reload();
+    groups: GROUPS, api: API,
+    user: session0 && session0.user ? session0.user : null,
+    async token(){
+      const s = LS.get(KEY, null); if(!s) return null;
+      if(s.expires_at - Date.now()/1000 > 60) return s.access_token;
+      if(!refreshing) refreshing = (async()=>{
+        try{
+          const r = await sbFetch('/auth/v1/token?grant_type=refresh_token', {method:'POST', body:JSON.stringify({refresh_token:s.refresh_token})});
+          if(!r.ok || !r.d.access_token){ if(r.status>=400 && r.status<500){ LS.del(KEY); SB.user = null; } return null; }
+          return saveSession(r.d).access_token;
+        }catch{ return null; } finally{ setTimeout(()=>{ refreshing = null; }, 0); }
+      })();
+      return refreshing;
+    },
+    async signup(name, email, pass, age){
+      let r; try{ r = await sbFetch('/auth/v1/signup', {method:'POST', body:JSON.stringify({email, password:pass, data:{name, age_group:age}})}); }catch{ return {error:NETERR}; }
+      if(!r.ok) return {error:errMsg(r)};
+      if(r.d.access_token){ const s = saveSession(r.d); migrate(s.user); applyAgeDefaults(age); return {session:true}; }
+      return {confirm:true};
+    },
+    async login(email, pass){
+      let r; try{ r = await sbFetch('/auth/v1/token?grant_type=password', {method:'POST', body:JSON.stringify({email, password:pass})}); }catch{ return {error:NETERR}; }
+      if(!r.ok || !r.d.access_token) return {error:errMsg(r)};
+      const s = saveSession(r.d); migrate(s.user); if(s.user.age) applyAgeDefaults(s.user.age); return {session:true, needAge:!s.user.age};
+    },
+    logout(){
+      const s = LS.get(KEY, null);
+      if(s) fetch(SUPA+'/auth/v1/logout', {method:'POST', keepalive:true, headers:{apikey:ANON, Authorization:'Bearer '+s.access_token}}).catch(()=>{});
+      LS.del(KEY); location.reload();
+    },
+    async setAge(age){
+      if(!GROUPS[age]) return;
+      const t = await SB.token(); if(!t){ location.reload(); return; }
+      let r; try{ r = await sbFetch('/auth/v1/user', {method:'PUT', body:JSON.stringify({data:{age_group:age}})}, t); }catch{ alert(NETERR); return; }
+      if(!r.ok){ alert(errMsg(r)); return; }
+      const s = LS.get(KEY, null); if(s){ s.user.age = age; LS.set(KEY, s); }
+      applyAgeDefaults(age); location.reload();
     },
     changeAge(){ ageScreen({cancel:true, current:SB.user&&SB.user.age, onPick:SB.setAge}); },
+    /* removes this account's data from THIS device and logs out (deleting the server account needs a server-side step) */
     deleteAccount(){
-      const id = SB.user && SB.user.id; if(!id) return;
-      saveUsers(users().filter(u=>u.id!==id));
-      ['sb_prog','sb_vocab','sb_tr'].forEach(k=>LS.del(k+'@'+id));
-      LS.del('sb_session'); location.reload();
+      const id = SB.user && SB.user.id;
+      if(id) ['sb_prog','sb_vocab','sb_tr'].forEach(k=>LS.del(k+'@'+id));
+      SB.logout();
+    },
+    async fetchPlan(){
+      const t = await SB.token(); if(!t) return null;
+      try{
+        const r = await sbFetch('/rest/v1/profiles?select=plan,plan_until,banned', {method:'GET'}, t);
+        if(!r.ok) return null; const p = (r.d && r.d[0]) || {};
+        return {plus: p.plan==='plus' && (!p.plan_until || new Date(p.plan_until) > new Date()), banned: !!p.banned};
+      }catch{ return null; }
     }
   };
-
-  function applyAgeDefaults(age){
-    const g = GROUPS[age], c = LS.get('speakbuddy', {});
-    if(g.level) c.level = g.level;
-    if(g.rate) c.rate = g.rate;
-    LS.set('speakbuddy', c);
-  }
 
   /* ---------- screens ---------- */
   let root = null;
@@ -483,8 +536,10 @@ button.pri{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:
     const r = mount(); r.classList.add('top');
     const box = el('div','authbox');
     if(o.cancel){ const x = el('button','btn','✕'); x.onclick = ()=>{ r.remove(); root = null; }; box.append(x); }
+    if(o.back){ const x = el('button','btn','← Back'); x.onclick = o.back; box.append(x); }
     box.append(el('h2','',o.title || 'သင့်အသက်အုပ်စု ရွေးပါ'), el('p','sub','အုပ်စုအလိုက် သင်ခန်းစာ၊ Roleplay နဲ့ AI ရဲ့ စကားပြောပုံစံ ကိုက်ညီအောင် ပြင်ပေးပါမယ်။ နောက်မှ Profile ထဲမှာ ပြန်ပြောင်းလို့ရတယ်။'));
     let sel = o.current || null; const cards = {};
+    const err = el('div','err2');
     const go = el('button','btn big', o.cta || 'စတင်မယ်'); go.disabled = !sel;
     Object.values(GROUPS).forEach(g=>{
       const c = el('button','agecard'); c.type = 'button';
@@ -494,8 +549,8 @@ button.pri{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:
       if(sel===g.id) c.classList.add('on');
       cards[g.id] = c; box.append(c);
     });
-    go.onclick = ()=>{ if(sel) o.onPick(sel); };
-    box.append(go); r.append(box);
+    go.onclick = async ()=>{ if(!sel) return; go.disabled = true; const keep = go.textContent; go.textContent = '…'; const m = await o.onPick(sel); if(m){ err.textContent = m; go.disabled = false; go.textContent = keep; } };
+    box.append(err, go); r.append(box);
   }
 
   function authScreen(){
@@ -504,25 +559,25 @@ button.pri{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:
     box.append(logo);
     const seg = el('div','seg'), bl = el('button','on','Log in'), bs = el('button','','Sign up'); seg.append(bl, bs); box.append(seg);
     const form = el('div','aform'); box.append(form);
-    const err = el('div','err2'); const note = el('p','note');
-    let mode = 'login';
+    let mode = 'login', info = '';
 
     function draw(){
-      form.replaceChildren(); err.textContent = '';
+      form.replaceChildren();
+      const err = el('div','err2'); err.textContent = '';
       bl.classList.toggle('on', mode==='login'); bs.classList.toggle('on', mode==='signup');
       const nm = field('နာမည်', 'text', 'e.g. Mia', 'name');
       const em = field('Email', 'email', 'name@example.com', 'email');
       const pw = field('စကားဝှက်', 'password', mode==='signup' ? 'အနည်းဆုံး ၆ လုံး' : '', mode==='signup' ? 'new-password' : 'current-password');
       const show = el('button','linkb','👁 ပြမယ်'); show.type = 'button';
       show.onclick = ()=>{ const v = pw.input.type==='password'; pw.input.type = v ? 'text' : 'password'; show.textContent = v ? '🙈 ဖျောက်မယ်' : '👁 ပြမယ်'; };
+      if(info){ const i = el('p','note', info); i.style.color = '#16a34a'; form.append(i); }
       if(mode==='signup') form.append(nm);
       form.append(em, pw, show, err);
       const go = el('button','btn big', mode==='signup' ? 'ဆက်သွားမယ် →' : 'Log in');
       form.append(go);
-      note.textContent = mode==='signup'
-        ? 'Account ကို ဒီဖုန်း/browser ထဲမှာပဲ သိမ်းတယ် (server မရှိပါ)။ စကားဝှက်ကို encrypt လုပ်ပြီး သိမ်းပါတယ်။'
-        : 'စကားဝှက် မေ့သွားရင် ပြန်ယူလို့မရပါ — account အသစ်ပြန်ဖွင့်ရပါမယ်။';
-      form.append(note);
+      form.append(el('p','note', mode==='signup'
+        ? 'Account ကို server မှာ လုံခြုံစွာ သိမ်းပါတယ် — စက်တစ်ခုထက်ပို၍ Log in ဝင်လို့ရပါတယ်။'
+        : 'စကားဝှက် မေ့သွားရင် Sign up ပြန်လုပ်ပါ (password reset ကို နောက်ပိုင်း ထည့်မယ်)။'));
       const submit = async ()=>{
         err.textContent = '';
         const email = em.input.value.trim().toLowerCase(), pass = pw.input.value, name = nm.input.value.trim();
@@ -530,27 +585,28 @@ button.pri{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:
         if(mode==='signup'){
           if(!name){ err.textContent = 'နာမည် ထည့်ပါ'; return; }
           if(pass.length < 6){ err.textContent = 'စကားဝှက် အနည်းဆုံး ၆ လုံး ထည့်ပါ'; return; }
-          if(users().some(u=>u.email===email)){ err.textContent = 'ဒီ email နဲ့ account ရှိပြီးသားပါ — Log in လုပ်ပါ'; return; }
-          ageScreen({title:'အသက်အုပ်စု ရွေးပါ', cta:'Account ဖွင့်မယ်', onPick: async age=>{
-            const h = await hashPw(pass), u = {id:uid(), name, email, ...h, age, created:Date.now()};
-            const all = users(), first = !all.length; all.push(u); saveUsers(all);
-            if(first){ ['sb_prog','sb_vocab','sb_tr'].forEach(k=>{ const v = localStorage.getItem(k); if(v && !localStorage.getItem(k+'@'+u.id)) localStorage.setItem(k+'@'+u.id, v); }); }
-            applyAgeDefaults(age); LS.set('sb_session', u.id); location.reload();
+          ageScreen({title:'အသက်အုပ်စု ရွေးပါ', cta:'Account ဖွင့်မယ်', back: ()=>{ authScreen(); authScreen.setMode('signup'); }, onPick: async age=>{
+            const res = await SB.signup(name, email, pass, age);
+            if(res.error) return res.error;
+            if(res.session){ location.reload(); return; }
+            authScreen(); authScreen.setMode('login', '✉️ '+email+' ဆီ အတည်ပြုလင့်ခ် ပို့ထားပါတယ်။ လင့်ခ်ကို နှိပ်ပြီးမှ Log in ဝင်ပါ။');
           }});
         }else{
-          const u = users().find(x=>x.email===email);
-          if(!u){ err.textContent = 'ဒီ email နဲ့ account မရှိပါ — Sign up လုပ်ပါ'; return; }
-          go.disabled = true;
-          const h = await hashPw(pass, u.salt, u.algo); go.disabled = false;
-          if(h.hash !== u.hash){ err.textContent = 'စကားဝှက် မမှန်ပါ'; return; }
-          LS.set('sb_session', u.id); location.reload();
+          go.disabled = true; go.textContent = '…';
+          const res = await SB.login(email, pass);
+          go.disabled = false; go.textContent = 'Log in';
+          if(res.error){ err.textContent = res.error; return; }
+          if(res.needAge){ ageScreen({onPick:SB.setAge}); return; }
+          location.reload();
         }
       };
       go.onclick = submit;
       form.querySelectorAll('input').forEach(i=>i.addEventListener('keydown', e=>{ if(e.key==='Enter') submit(); }));
     }
-    bl.onclick = ()=>{ mode = 'login'; draw(); }; bs.onclick = ()=>{ mode = 'signup'; draw(); };
-    mode = users().length ? 'login' : 'signup'; draw(); r.append(box);
+    bl.onclick = ()=>{ mode = 'login'; info = ''; draw(); }; bs.onclick = ()=>{ mode = 'signup'; info = ''; draw(); };
+    draw(); r.append(box);
+    /* authScreen() can be re-entered from the age screen; keep the object reachable */
+    authScreen.setMode = (m, i)=>{ mode = m; info = i||''; draw(); };
   }
 
   if(!SB.user) authScreen();
@@ -585,6 +641,7 @@ const DEF = {
 };
 const saved = store.get('speakbuddy', {});
 const cfg = {...DEF, ...saved, keys:{...DEF.keys, ...(saved.keys||{})}, models:{...DEF.models, ...(saved.models||{})}};
+cfg.keys = {openai:'', gemini:'', anthropic:''}; store.set('speakbuddy', cfg);   // keys now live on the server only
 const PROV = [['gemini','Gemini'],['openai','ChatGPT'],['anthropic','Claude']];
 const discs = [];
 const MODES = {
@@ -652,43 +709,19 @@ function addReplay(b, text, vi=0, pitch=1){
 
 /* ---------- LLM calls ---------- */
 async function callLLM(provider, system, messages){
-  const key = cfg.keys[provider], model = cfg.models[provider];
-  if(!key) throw new Error(provider+' API key မထည့်ရသေးပါ — Settings မှာ ထည့်ပါ');
-  let res, data;
-  if(provider==='openai'){
-    res = await fetch('https://api.openai.com/v1/chat/completions',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
-      body:JSON.stringify({model, messages:[{role:'system',content:system}, ...messages]})
-    });
-    data = await res.json();
-    if(!res.ok) throw new Error('OpenAI: '+(data.error?.message||res.status));
-    return (data.choices?.[0]?.message?.content||'').trim();
-  }
-  if(provider==='gemini'){
-    res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key),{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        systemInstruction:{parts:[{text:system}]},
-        contents:messages.map(m=>({role:m.role==='assistant'?'model':'user', parts:[{text:m.content}]}))
-      })
-    });
-    data = await res.json();
-    if(!res.ok) throw new Error('Gemini: '+(data.error?.message||res.status));
-    return (data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
-  }
-  if(provider==='anthropic'){
-    res = await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model, max_tokens:600, system, messages})
-    });
-    data = await res.json();
-    if(!res.ok) throw new Error('Claude: '+(data.error?.message||res.status));
-    return (data.content||[]).map(b=>b.text||'').join('').trim();
-  }
-  throw new Error('Unknown provider');
+  const token = await SB.token();
+  if(!token) throw new Error('Log in သက်တမ်းကုန်သွားပြီ — ပြန် Log in လုပ်ပါ');
+  let res;
+  try{
+    res = await fetch(SB.api, {method:'POST', headers:{'Content-Type':'application/json', 'Authorization':'Bearer '+token}, body:JSON.stringify({system, messages})});
+  }catch{ throw new Error('အင်တာနက် ချိတ်ဆက်မှု မရပါ — ပြန်စမ်းပါ'); }
+  let d = {}; try{ d = await res.json(); }catch{}
+  if(res.ok) return String(d.text||'').trim();
+  if(res.status===401){ setTimeout(()=>SB.logout(), 1800); throw new Error('Log in သက်တမ်းကုန်သွားပြီ — ပြန် Log in လုပ်ပါ'); }
+  if(res.status===429 || d.error==='limit') throw new Error('ဒီနေ့အတွက် AI သုံးခွင့် ပြည့်သွားပါပြီ — မနက်ဖြန် ပြန်လာပါ (သို့) 👑 Plus ကြည့်ပါ');
+  if(res.status===503 || d.error==='busy') throw new Error('AI အလုပ်များနေပါတယ် — ခဏနေမှ ပြန်စမ်းပါ');
+  if(res.status===403 || d.error==='banned') throw new Error('ဒီ account ကို ပိတ်ထားပါတယ်');
+  throw new Error('AI ဆီက အဖြေ မရပါ ('+res.status+') — ပြန်စမ်းပါ');
 }
 function parseJ(t){
   const m = t.match(/\{[\s\S]*\}/);
@@ -1188,7 +1221,7 @@ document.querySelectorAll('[data-k="lang"]').forEach(s=>s.addEventListener('chan
 }));
 
 /* helpers: provider, mic for one-off phrases, scoring */
-function pickProv(){ if(cfg.keys[cfg.tutorProvider]) return cfg.tutorProvider; return PROV.map(p=>p[0]).find(p=>cfg.keys[p]) || cfg.tutorProvider; }
+function pickProv(){ return 'server'; }
 let hr = null;
 function hear(btn, cb){
   if(!SR){ toast('ဒီ browser မှာ အသံမှတ်မိစနစ် မပါပါ — Chrome သုံးပါ'); return; }
@@ -1619,28 +1652,17 @@ function addGems(n, why){
   prog.gems += n; saveProg(); note2('💎 +'+n+(why?' — '+why:'')); if(lastTab==='home') refreshHome();
 }
 function refundGems(n){ prog.gems += n; saveProg(); }
-function gemGate(cost, label){
-  if(isPlus()) return true;
-  if(prog.gems < cost){ toast('💎 မလောက်ပါ ('+label+' — '+cost+' 💎 လို) — Lesson တွေလုပ်ပြီး 💎 ရယူပါ၊ ဒါမှမဟုတ် 👑 Plus ကြည့်ပါ'); return false; }
-  prog.gems -= cost; saveProg(); if(lastTab==='home') refreshHome(); return true;
-}
-function aiGate(){
-  if(isPlus()) return true;
-  const t = dk(new Date()); if(prog.aiDay!==t){ prog.aiDay = t; prog.aiUsed = 0; }
-  if(prog.aiUsed < FREE_AI){ prog.aiUsed++; saveProg(); return true; }
-  if(prog.gems < AI_COST){ toast('ဒီနေ့ အခမဲ့ '+FREE_AI+' ခါ ကုန်ပြီ၊ 💎 လည်း မလောက်ပါ — Lesson လုပ်ပြီး 💎 ရယူပါ၊ ဒါမှမဟုတ် 👑 Plus ကြည့်ပါ'); return false; }
-  if(!confirm('ဒီနေ့ အခမဲ့ '+FREE_AI+' ခါ ကုန်ပြီ။ 💎 '+AI_COST+' သုံးပြီး ဆက်ပြောမလား?')) return false;
-  prog.gems -= AI_COST; saveProg(); return true;
-}
+function gemGate(cost, label){ return true; }      // AI limits are enforced on the server (per account / plan)
+function aiGate(){ return true; }
 function showSheet(id, on){ $('#'+id).hidden = !on; }
 $('#hGemBtn').onclick = ()=>openGems();
-function openGems(){ $('#gmFree').textContent = FREE_AI; $('#gmCost').textContent = AI_COST; $('#gmNow').textContent = prog.gems+' 💎'; showSheet('gemSheet', true); }
+function openGems(){ $('#gmNow').textContent = prog.gems+' 💎'; showSheet('gemSheet', true); }
 $('#gmClose').onclick = ()=>showSheet('gemSheet', false);
 
 /* plans */
 let selPlan = 'yearly';
 function openPlans(){
-  const rows = [['AI စကားပြော (Tutor · Roleplay · Talk · Discussion)', FREE_AI+' / day','Unlimited'],['AI စကားလုံးထုတ်','💎 1 each','Unlimited'],['Lessons & Quiz',true,true],['ရတဲ့ 💎','×1','×2']];
+  const rows = [['AI စကားပြော (Tutor · Roleplay · Talk · Discussion)','Standard','ပိုကောင်းတဲ့ AI + ပိုများ'],['AI စကားလုံးထုတ်','Standard','ပိုများ'],['Lessons & Quiz',true,true],['ရတဲ့ 💎','×1','×2']];
   const tab = $('#plTab'); tab.replaceChildren(h('span'), h('span','hd','FREE'), h('span','hd plus','👑 PLUS'));
   rows.forEach(([a,f,p])=>{ tab.append(h('span','',a)); [f,p].forEach((v,i)=>tab.append(h('span','c'+(v===false?' x':''), v===true?'✓':v===false?'✕':v))); });
   const o = $('#plOpts'); o.replaceChildren();
@@ -1648,16 +1670,15 @@ function openPlans(){
     const b = h('button','plo'+(selPlan===id?' on':'')), dot = h('i', '', selPlan===id?'✓':''), tx = h('div'); tx.append(h('b','',n), h('small','',PRICES[id]));
     b.append(dot, tx, h('span','tag '+cl, tag)); b.onclick = ()=>{ selPlan = id; openPlans(); }; o.append(b);
   });
-  $('#plGo').textContent = isPlus() ? 'Plus ဖွင့်ထားပြီး ✓' : 'CONTINUE';
-  $('#plNote').textContent = 'မှတ်ချက်: ဒီ version မှာ ငွေပေးချေမှုစနစ် မချိတ်ရသေးပါ (Google Play Billing + server လိုတယ်)။ CONTINUE ကို နှိပ်ရင် Plus ကို ဒီစက်မှာပဲ စမ်းသပ်ဖွင့်ပေးမယ် — ငွေ မကောက်ပါ။';
+  $('#plGo').textContent = isPlus() ? 'Plus ဖွင့်ထားပြီး ✓' : 'Plus ဖွင့်ချင်တယ်';
+  $('#plNote').textContent = 'မှတ်ချက်: Plus ငွေပေးချေမှုစနစ်ကို မကြာခင် ထည့်သွင်းပေးပါမယ်။ လောလောဆယ် Plus ကို admin က account အလိုက် ဖွင့်ပေးရပါတယ်။';
   showSheet('plans', true);
 }
 $('#plClose').onclick = ()=>showSheet('plans', false);
 $('#hCrown').onclick = openPlans;
 $('#plGo').onclick = ()=>{
   if(isPlus()){ showSheet('plans', false); return; }
-  if(!confirm('Plus ကို စမ်းသပ်အနေနဲ့ ဒီစက်မှာ ဖွင့်မလား? (ငွေမကောက်ပါ)')) return;
-  prog.plus = selPlan; saveProg(); showSheet('plans', false); note2('👑 Plus (စမ်းသပ်) ဖွင့်ပြီးပါပြီ'); if(lastTab==='profile') renderProfile(); refreshHome();
+  note2('Plus ကို မကြာခင် ဖွင့်ပေးပါမယ် 👑');
 };
 
 /* roleplay */
@@ -1691,17 +1712,16 @@ function renderRoleplay(){
 /* profile */
 function renderProfile(){
   const p = $('#prPage'); p.replaceChildren();
-  const hd = h('div','prhead'), img = h('img'); img.src = CHARS[4].face; const nm = h('div'); nm.append(h('h2','ph',SB.user?SB.user.name:'Learner'), h('span', isPlus()?'plusb':'badge', isPlus()?'👑 Plus (စမ်းသပ်)':'Free'));
+  const hd = h('div','prhead'), img = h('img'); img.src = CHARS[4].face; const nm = h('div'); nm.append(h('h2','ph',SB.user?SB.user.name:'Learner'), h('span', isPlus()?'plusb':'badge', isPlus()?'👑 Plus':'Free'));
   hd.append(img, nm); p.append(hd);
   const st = h('div','stats'); [[prog.xp,'⭐ XP'],[prog.gems,'💎 Gems'],[streakN(),'🔥 Streak'],[vocab.length,'🔤 Words']].forEach(([v,l])=>{ const d = h('div','stat'); d.append(h('b','',String(v)), h('small','',l)); st.append(d); });
   p.append(st);
   const pl = h('div','card2'); pl.append(h('h3','','👑 Plan'));
   if(isPlus()){
-    pl.append(h('p','','Plus (စမ်းသပ်ဖွင့်ထား) — AI စကားပြော အကန့်အသတ်မရှိ၊ ရတဲ့ 💎 နှစ်ဆ။'));
-    const off = h('button','btn','Free ပြန်ပြောင်း'); off.onclick = ()=>{ prog.plus = false; saveProg(); renderProfile(); }; pl.append(off);
+    pl.append(h('p','','Plus — ပိုကောင်းတဲ့ AI နဲ့ ပိုများများ သုံးလို့ရ၊ ရတဲ့ 💎 နှစ်ဆ။'));
   }else{
     const t = dk(new Date()); const used = prog.aiDay===t ? prog.aiUsed : 0;
-    pl.append(h('p','','Free — ဒီနေ့ AI စကားပြော '+Math.min(used,FREE_AI)+' / '+FREE_AI+' သုံးပြီး။ ကျော်ရင် '+AI_COST+' 💎 ကျ။'));
+    pl.append(h('p','','Free — တစ်ရက်ကို AI သုံးခွင့် အကန့်အသတ်ရှိတယ်။ 👑 Plus ဆိုရင် ပိုကောင်းတဲ့ AI နဲ့ ပိုများများ သုံးလို့ရတယ်။'));
     const up = h('button','btn pri','👑 Plus ကြည့်မယ်'); up.onclick = openPlans; pl.append(up);
   }
   p.append(pl);
@@ -1716,8 +1736,8 @@ function renderProfile(){
   const lc = h('div','card2'); lc.append(h('h3','','📝 Level Test'), h('p','', prog.test ? 'နောက်ဆုံး: '+prog.test.level+' ('+prog.test.date+')' : 'မစစ်ရသေးပါ')); const lb = h('button','btn', prog.test?'ပြန်စစ်':'စစ်မယ်'); lb.onclick = ()=>go('ltest'); lc.append(lb); p.append(lc);
   { const ac = h('div','card2'); ac.append(h('h3','','👤 Account'), h('p','',SB.user?SB.user.email:''));
     const lo = h('button','btn','Log out'); lo.onclick = ()=>{ if(confirm('Log out လုပ်မလား?')) SB.logout(); };
-    const dl = h('button','btn danger','Account ဖျက်မယ်'); dl.style.marginLeft = '8px';
-    dl.onclick = ()=>{ if(confirm('Account နဲ့ ဒီ account ရဲ့ XP၊ Gems၊ lesson progress၊ စကားလုံးတွေ အကုန် ဖျက်မယ်။ ဆက်လုပ်မလား?')) SB.deleteAccount(); };
+    const dl = h('button','btn danger','ဒီစက်က data ရှင်း'); dl.style.marginLeft = '8px';
+    dl.onclick = ()=>{ if(confirm('ဒီစက်ထဲက ဒီ account ရဲ့ XP၊ Gems၊ lesson progress၊ စကားလုံးတွေကို ဖျက်ပြီး Log out လုပ်မယ်။ (Server က account ကိုတော့ မဖျက်ပါ) ဆက်လုပ်မလား?')) SB.deleteAccount(); };
     ac.append(lo, dl); p.append(ac); }
   const sb = h('button','btn','⚙️ API keys & Settings'); sb.style.width = '100%'; sb.onclick = ()=>go('set'); p.append(sb);
 }
@@ -1885,7 +1905,7 @@ function finishSpeaking(R, scores){
   if(got.length) R.skills.speaking = pctLv(got.reduce((a,b)=>a+b,0)/got.length);
   hasKey() ? freeSpeak(R) : optionalWriting(R);
 }
-const hasKey = ()=>PROV.some(([k])=>cfg.keys[k]);
+const hasKey = ()=>!!SB.user;
 async function aiRate(kind, text){
   const sys = 'You are a CEFR examiner. Rate the learner\'s '+kind+' on the CEFR scale (A1, A2, B1, B2, C1 or C2). Reply ONLY with JSON: {"level":"B1","feedback":"two short sentences in '+cfg.lang+': one strength and one thing to improve"}';
   const j = parseJ(await callLLM(pickProv(), sys, [{role:'user', content:text}]));
@@ -1949,6 +1969,13 @@ function showLtResult(r, fresh){
   p.append(h('p','sub center','English level setting ကို '+LV_CFG[r.level]+' ထားပြီးပါပြီ (AI တွေက ဒီအဆင့်နဲ့ ပြောမယ်)။ ဒါက မြန်မြန်ခန့်မှန်းတာပါ — တရားဝင် စာမေးပွဲ မဟုတ်ပါ။'));
   const row = h('div','row2'), a = h('button','btn','🔁 ပြန်စစ်'), b = h('button','btn','← Level Test'); a.onclick = startLevelTest; b.onclick = renderLtHub; row.append(a, b); p.append(row);
 }
+
+/* plan / ban status comes from the server (profiles table) */
+if(SB.user){ SB.fetchPlan().then(p=>{
+  if(!p) return; const was = !!prog.plus; prog.plus = p.plus ? 'plus' : false; saveProg();
+  if(p.banned) toast('ဒီ account ကို ပိတ်ထားပါတယ်');
+  if(was !== !!prog.plus){ if(lastTab==='profile') renderProfile(); refreshHome(); }
+}); }
 
 /* start on Home */
 go('home');
