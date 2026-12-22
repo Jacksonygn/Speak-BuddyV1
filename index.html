@@ -717,7 +717,7 @@ async function callLLM(provider, system, messages){
   }catch{ throw new Error('အင်တာနက် ချိတ်ဆက်မှု မရပါ — ပြန်စမ်းပါ'); }
   let d = {}; try{ d = await res.json(); }catch{}
   if(res.ok) return String(d.text||'').trim();
-  if(res.status===401){ setTimeout(()=>SB.logout(), 1800); throw new Error('Log in သက်တမ်းကုန်သွားပြီ — ပြန် Log in လုပ်ပါ'); }
+  if(res.status===401) throw new Error('Server က Log in ကို မစစ်နိုင်ပါ (401) — Cloudflare Worker ထဲက SUPABASE_URL နဲ့ SUPABASE_ANON_KEY ကို စစ်ပါ');
   if(res.status===429 || d.error==='limit') throw new Error('ဒီနေ့အတွက် AI သုံးခွင့် ပြည့်သွားပါပြီ — မနက်ဖြန် ပြန်လာပါ (သို့) 👑 Plus ကြည့်ပါ');
   if(res.status===503 || d.error==='busy') throw new Error('AI အလုပ်များနေပါတယ် — ခဏနေမှ ပြန်စမ်းပါ');
   if(res.status===403 || d.error==='banned') throw new Error('ဒီ account ကို ပိတ်ထားပါတယ်');
