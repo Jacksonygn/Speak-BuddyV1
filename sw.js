@@ -1,6 +1,6 @@
 // Speak Buddy service worker: lets the app open offline and start fast.
 // API calls (Gemini / OpenAI / Claude) are cross-origin and are never touched here.
-const CACHE = 'speak-buddy-v8';
+const CACHE = 'speak-buddy-v9';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 

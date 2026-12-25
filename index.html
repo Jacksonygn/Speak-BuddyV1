@@ -654,7 +654,7 @@ const MODES = {
     summary: 'Discussion — grammar အတိအကျပါတဲ့ ဆွေးနွေးပွဲ (grammar လေ့ကျင့်ဖို့)',
     ph: 'Topic e.g. Should students use AI for homework?',
     n1: 'Alex', s1: 'optimistic and enthusiastic, focuses on the benefits',
-    n2: 'Sam', s2: 'a friendly skeptic who asks challenging questions',
+    n2: 'Emma', s2: 'a friendly skeptic who asks challenging questions',
     join: 'Join the discussion…',
     style: `Speak in clear, correct, complete sentences with proper grammar, the way people do in a polite discussion or a good presentation. Where it sounds natural, use a variety of grammar structures suited to the learner's level (for example conditionals, perfect tenses, comparatives, relative clauses). Avoid slang.`,
     coach: `Check the learner's sentence for grammar mistakes (it may be transcribed from speech, so ignore capitalization and punctuation). Respond ONLY with JSON: {"correction": null or {"corrected": "the sentence, corrected", "why": "short explanation in §L"}}. Use null if it is already correct.`
@@ -939,7 +939,7 @@ function makeStage(x, o){
   });
   capEl.addEventListener('click', ()=>show.classList.toggle('reveal'));
   bigSet(o.keys[0]);
-  return {setFocus, showCaption, highlight, showFix, redraw:drawAv, stopTalk:()=>big.classList.remove('talking'), cur:()=>curKey};
+  return {setFocus, showCaption, highlight, showFix, redraw:drawAv, setLook, look:lookIdx, stopTalk:()=>big.classList.remove('talking'), cur:()=>curKey};
 }
 
 function wireView(paneId, btn, log){
@@ -1064,6 +1064,32 @@ function buildPanes(){
   if(host) host.outerHTML = showMarkup('t');
 }
 
+
+/* ---------- name -> gender: picks a matching avatar + voice (you can still change them by hand afterwards) ---------- */
+const NAMES_F = new Set(('mary emma olivia ava sophia isabella mia amelia harper evelyn abigail emily ella elizabeth sofia avery scarlett grace chloe victoria riley aria lily aubrey zoey penelope lillian addison layla natalie camila hannah brooklyn zoe nora leah savannah audrey claire eleanor skylar ellie samantha stella paisley violet mila allison alexa anna hazel ashley lucy nova emilia sarah kennedy maya willow naomi aurora madison jessica jennifer linda patricia barbara susan karen nancy lisa betty margaret sandra kimberly donna michelle carol amanda dorothy melissa deborah stephanie rebecca sharon laura cynthia kathleen amy angela shirley brenda pamela nicole katherine helen julia sophie kate katie rachel lauren megan alice jane jenny diana ruby rose ivy holly molly polly sally annie carrie tina nina lena sara sandy wendy vicky vivian lucia maria jasmine bella lola daisy mina nana yuki '
+  +'su khin thida hnin nang ei thin thinzar moe phyu yin hla thandar nilar may shwe cho mya sandar thuzar wutyi daw ma').split(' '));
+const NAMES_M = new Set(('james john robert michael william david richard joseph thomas charles christopher daniel matthew anthony mark donald steven paul andrew joshua kenneth kevin brian george timothy ronald edward jason jeffrey ryan jacob gary nicholas eric jonathan stephen larry justin scott brandon benjamin samuel gregory alexander frank patrick raymond jack dennis jerry tyler aaron jose adam nathan henry douglas zachary peter kyle walter ethan jeremy harold keith christian roger noah gerald carl terry sean austin arthur lawrence jesse dylan bryan joe billy bruce albert willie gabriel logan alan juan wayne roy ralph randy eugene vincent russell elijah louis bobby philip johnny alex jake luke liam oliver mason lucas leo max oscar finn jay tom tim ben dan nick mike bob bill jim tony steve dave chris matt andy rob rick ted fred ed '
+  +'aung kyaw zaw htet min maung ko thura hein naing ye myo phyo thant than tun win lin kaung htoo nyi zayar thiha arkar sithu pyae soe tin htut hlaing paing bo lwin saw mg u').split(' '));
+function nameGender(n){
+  const w = String(n||'').toLowerCase().replace(/[^a-z ]/g,' ').trim().split(/\s+/).filter(Boolean);
+  if(!w.length) return null;
+  if(['ko','maung','mg','u'].includes(w[0]) && w.length>1) return 'm';
+  if(['ma','daw'].includes(w[0]) && w.length>1) return 'f';
+  const f = NAMES_F.has(w[0]), m = NAMES_M.has(w[0]);
+  return f && !m ? 'f' : m && !f ? 'm' : null;
+}
+const charGender = i => { const m = CHARS[i] && CHARS[i].id.match(/^[st](f|m)/); return m ? m[1] : null; };
+const FV_RX = /zira|aria|jenny|samantha|susan|hazel|libby|sonia|natasha|karen|moira|tessa|victoria|serena|fiona|allison|ava\b|emma|joanna|salli|kimberly|ivy|amy|olivia|heera|neerja/;
+const MV_RX = /david|mark\b|guy\b|daniel|alex\b|george|ryan|james|thomas|fred\b|oliver|brian|matthew|joey|justin|aaron|arthur|rishi|prabhat|liam|ronan|connor/;
+function voiceGender(v){
+  const n = String(v && v.name || '').toLowerCase();
+  if(n.includes('female')) return 'f';
+  if(n.includes('male')) return 'm';
+  if(FV_RX.test(n)) return 'f';
+  if(MV_RX.test(n)) return 'm';
+  return null;
+}
+
 function makeDisc(x, M){
   const E = id => document.getElementById(x + id);
   const D = {running:false, run:0, log:[], turn:0, since:0, topic:'', hold:0, micT:0, words:0};
@@ -1084,6 +1110,24 @@ function makeDisc(x, M){
     from: {'1':['-48px','0px'], '2':['48px','0px'], 'U':['0px','40px']}
   });
   ['1','2'].forEach(k=>E('n'+k).addEventListener('input', ()=>ST.redraw(k)));
+  /* when a name is typed in: boy name -> male avatar + voice, girl name -> female (manual changes afterwards are kept) */
+  function autoLook(k){
+    const g = nameGender(E('n'+k).value); if(!g) return;
+    const o = k==='1' ? '2' : '1';
+    if(charGender(ST.look(k)) !== g){
+      const idxs = CHARS.map((c,i)=>i).filter(i=>charGender(i)===g);
+      const pick = idxs.find(i=>i!==ST.look(o) && i!==ST.look('U')) ?? idxs.find(i=>i!==ST.look(o)) ?? idxs[0];
+      if(pick!==undefined) ST.setLook(k, pick);
+    }
+    const sel = E('v'+k), cur = voices[+sel.value];
+    if(cur && voiceGender(cur) !== g){
+      const cand = voices.map((v,i)=>({v,i})).filter(q=>voiceGender(q.v)===g);
+      const other = +E('v'+o).value;
+      const pv = cand.find(q=>q.i!==other) || cand[0];
+      if(pv) sel.value = String(pv.i);
+    }
+  }
+  ['1','2'].forEach(k=>E('n'+k).addEventListener('change', ()=>autoLook(k)));
 
   const system = (me, other)=>`You are ${me.name}, taking part in a spoken English conversation with ${other.name} and a human English learner (level: ${lvAge()}). Topic: ${D.topic}.
 Your personality: ${me.persona}.
