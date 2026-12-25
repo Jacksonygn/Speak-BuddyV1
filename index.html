@@ -236,6 +236,9 @@ button.pri{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:
 
 /* ===== v6: accounts + age groups ===== */
 .provSel{display:none!important}
+.aiq{white-space:nowrap}
+#tabs .aiq{margin-left:auto;align-self:center;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--bd);color:var(--mut)}
+.aiq.low{color:#dc2626;border-color:#fecaca}
 .authwrap{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;display:flex;justify-content:center;align-items:flex-start;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 .authwrap.top{z-index:110}
 .authbox{width:100%;max-width:430px}
@@ -267,6 +270,7 @@ button.pri{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:
   <button data-t="tutor">🎓 Tutor</button>
   <button data-t="disc">💬 Discussion</button>
   <button data-t="talk">🗣️ Talk</button>
+  <span class="aiq" title="ဒီနေ့ AI သုံးခွင့် ကျန်တာ"></span>
 </nav>
 
 <!-- ===== TUTOR ===== -->
@@ -708,6 +712,27 @@ function addReplay(b, text, vi=0, pitch=1){
 }
 
 /* ---------- LLM calls ---------- */
+/* ---------- daily AI quota (numbers come from the server) ---------- */
+const AIQ = {used:null, limit:null, at:0};
+function aiQSet(d){ if(d && typeof d.limit==='number' && typeof d.used==='number'){ AIQ.used = d.used; AIQ.limit = d.limit; AIQ.at = Date.now(); aiQRender(); } }
+function aiQRender(){
+  const left = AIQ.limit==null ? null : Math.max(0, AIQ.limit - AIQ.used);
+  document.querySelectorAll('.aiq').forEach(e=>{
+    e.textContent = left==null ? '' : '🤖 '+left+' / '+AIQ.limit+' ကျန်';
+    e.style.display = left==null ? 'none' : '';
+    e.classList.toggle('low', left!=null && left<=3);
+  });
+  const q = document.getElementById('prQuota');
+  if(q) q.textContent = left==null ? 'AI သုံးခွင့် စစ်နေသည်…' : 'ဒီနေ့ သုံးပြီး '+AIQ.used+' ခါ · ကျန် '+left+' ခါ (စုစုပေါင်း '+AIQ.limit+') — မနက် ၆:၃၀ (မြန်မာအချိန်) မှာ ပြန်စမယ်';
+}
+async function fetchQuota(force){
+  if(!SB.user || (!force && Date.now()-AIQ.at < 30000)) return;
+  try{
+    const token = await SB.token(); if(!token) return;
+    const r = await fetch(SB.api, {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}, body:JSON.stringify({action:'usage'})});
+    if(r.ok) aiQSet(await r.json());
+  }catch{}
+}
 async function callLLM(provider, system, messages){
   const token = await SB.token();
   if(!token) throw new Error('Log in သက်တမ်းကုန်သွားပြီ — ပြန် Log in လုပ်ပါ');
@@ -716,8 +741,9 @@ async function callLLM(provider, system, messages){
     res = await fetch(SB.api, {method:'POST', headers:{'Content-Type':'application/json', 'Authorization':'Bearer '+token}, body:JSON.stringify({system, messages})});
   }catch{ throw new Error('အင်တာနက် ချိတ်ဆက်မှု မရပါ — ပြန်စမ်းပါ'); }
   let d = {}; try{ d = await res.json(); }catch{}
-  if(res.ok) return String(d.text||'').trim();
+  if(res.ok){ aiQSet(d); return String(d.text||'').trim(); }
   if(res.status===401) throw new Error('Server က Log in ကို မစစ်နိုင်ပါ (401) — Cloudflare Worker ထဲက SUPABASE_URL နဲ့ SUPABASE_ANON_KEY ကို စစ်ပါ');
+  if(res.status===429 || d.error==='limit'){ aiQSet(d); }
   if(res.status===429 || d.error==='limit') throw new Error('ဒီနေ့အတွက် AI သုံးခွင့် ပြည့်သွားပါပြီ — မနက်ဖြန် ပြန်လာပါ (သို့) 👑 Plus ကြည့်ပါ');
   if(res.status===503 || d.error==='busy') throw new Error('AI အလုပ်များနေပါတယ် — ခဏနေမှ ပြန်စမ်းပါ');
   if(res.status===403 || d.error==='banned') throw new Error('ဒီ account ကို ပိတ်ထားပါတယ်');
@@ -1205,7 +1231,7 @@ function go(id, g0){
   document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on', b.dataset.g===g));
   if(SPEAK.includes(id)) lastSpeak = id;
   lastTab = id;
-  if(id==='home') refreshHome();
+  if(id==='home'){ refreshHome(); fetchQuota(); }
   if(id==='vocab') renderVocab();
   if(id==='lessons') renderLessonList();
   if(id==='ltest') renderLtHub();
@@ -1258,7 +1284,7 @@ function sayBtn(label, target, host, onPass){
 /* ---------------- HOME ---------------- */
 $('#hAv').src = CHARS[4].img;
 function refreshHome(){
-  { const g = $('#hGreet'); if(g){ g.replaceChildren(); g.append('Hi, '+(SB.user?SB.user.name:'friend')+' 👋 ', h('span','badge',AGE_G.em+' '+AGE_G.name)); } }
+  { const g = $('#hGreet'); if(g){ g.replaceChildren(); g.append('Hi, '+(SB.user?SB.user.name:'friend')+' 👋 ', h('span','badge',AGE_G.em+' '+AGE_G.name), h('span','badge aiq')); aiQRender(); } }
   $('#hGems').textContent = prog.gems; $('#hLevel').textContent = prog.test ? 'Level '+prog.test.level : 'ကိုယ့်အဆင့် စစ်ကြည့်ပါ'; $('#hStreak').textContent = streakN(); $('#hXP').textContent = prog.xp; $('#hWords').textContent = vocab.length;
   $('#hLess').textContent = Object.values(prog.lessons).filter(x=>x.done).length + '/' + LESSONS.length;
   const due = vocab.filter(v=>v.due<=Date.now()).length;
@@ -1724,7 +1750,8 @@ function renderProfile(){
     pl.append(h('p','','Free — တစ်ရက်ကို AI သုံးခွင့် အကန့်အသတ်ရှိတယ်။ 👑 Plus ဆိုရင် ပိုကောင်းတဲ့ AI နဲ့ ပိုများများ သုံးလို့ရတယ်။'));
     const up = h('button','btn pri','👑 Plus ကြည့်မယ်'); up.onclick = openPlans; pl.append(up);
   }
-  p.append(pl);
+  pl.append(h('p','', '🤖 AI သုံးခွင့်'), (()=>{ const q = h('p','sub'); q.id = 'prQuota'; return q; })());
+  p.append(pl); aiQRender(); fetchQuota(true);
   const gm = h('div','card2'); gm.append(h('h3','','💎 Gems'), h('p','','လက်ကျန် '+prog.gems+' 💎 — Lesson တွေလုပ်ပြီး ရယူ၊ AI စကားပြောမှာ သုံး။'));
   const gb = h('button','btn','ဘယ်လိုရ/သုံးမလဲ'); gb.onclick = openGems; gm.append(gb); p.append(gm);
   { const ac = h('div','card2'); ac.append(h('h3','','🎚️ Age level'), h('p','',AGE_G.em+' '+AGE_G.name+' · '+(SB.groups[AGE]?SB.groups[AGE].range:'')+' — သင်ခန်းစာ၊ Roleplay နဲ့ AI စကားပြောပုံစံ ဒီအုပ်စုနဲ့ ကိုက်ညီအောင် ပြင်ထားတယ်။'));
@@ -1971,7 +1998,7 @@ function showLtResult(r, fresh){
 }
 
 /* plan / ban status comes from the server (profiles table) */
-if(SB.user){ SB.fetchPlan().then(p=>{
+if(SB.user){ fetchQuota(true); SB.fetchPlan().then(p=>{
   if(!p) return; const was = !!prog.plus; prog.plus = p.plus ? 'plus' : false; saveProg();
   if(p.banned) toast('ဒီ account ကို ပိတ်ထားပါတယ်');
   if(was !== !!prog.plus){ if(lastTab==='profile') renderProfile(); refreshHome(); }
