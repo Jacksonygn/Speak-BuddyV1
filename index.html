@@ -768,6 +768,34 @@ function fillVoices(){
 }
 if(synth){ fillVoices(); synth.onvoiceschanged = fillVoices; }
 async function speak(text, vi=0, pitch=1, onChar){
+  // Android APK (WebView) မှာဆိုရင် ဖုန်း TTS ကို တိုက်ရိုက်သုံးရန်
+  if(window.Android && window.Android.speakText){
+    const my = ++speakToken;
+    window.Android.stopSpeaking();
+    const parts = text.match(/[^.!?]+[.!?]*/g) || [text];
+    let offset = 0;
+    for(const p of parts){
+      if(my!==speakToken) return;
+      const lead = p.length - p.trimStart().length, clean = p.trim(), base = offset + lead;
+      offset += p.length;
+      if(!clean) continue;
+      window.Android.speakText(clean);
+      const dur = Math.max(800, clean.length * (75 / (cfg.rate || 1)));
+      if(onChar){
+        const t0 = Date.now(), msPer = 70 / (cfg.rate || 1);
+        await new Promise(res=>{
+          const timer = setInterval(()=>{
+            if(my!==speakToken || Date.now()-t0 >= dur){ clearInterval(timer); res(); return; }
+            onChar(base + Math.min(clean.length-1, Math.floor((Date.now()-t0)/msPer)));
+          }, 90);
+        });
+      } else {
+        await new Promise(res=>setTimeout(res, dur));
+      }
+    }
+    return;
+  }
+
   if(!synth) return;
   const my = ++speakToken; synth.cancel();
   const parts = text.match(/[^.!?]+[.!?]*/g) || [text];
@@ -784,7 +812,6 @@ async function speak(text, vi=0, pitch=1, onChar){
       let timer = null, t0 = Date.now(), gotB = false;
       const stopT = ()=>{ if(timer){ clearInterval(timer); timer = null; } };
       if(onChar){
-        // real word boundaries when the voice reports them, otherwise a time-based estimate
         u.onboundary = e=>{ if(e.name && e.name!=='word') return; gotB = true; stopT(); onChar(base + e.charIndex); };
         const msPer = 70 / cfg.rate;
         timer = setInterval(()=>{
@@ -798,7 +825,12 @@ async function speak(text, vi=0, pitch=1, onChar){
     });
   }
 }
-function stopSpeak(){ speakToken++; if(synth) synth.cancel(); }
+
+function stopSpeak(){
+  speakToken++;
+  if(window.Android && window.Android.stopSpeaking) window.Android.stopSpeaking();
+  if(synth) synth.cancel();
+}
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
