@@ -743,6 +743,18 @@ const adsAvailable = () => adsAllowed() && AIQ.adsLeft > 0;
 /* Plug a real rewarded-ad SDK in here: set window.SBRewardedAd = () => Promise<boolean> (true only when the ad was watched to the end).
    Until then a clearly-labelled placeholder with a countdown is shown. */
 const AD_SECONDS = 15;
+const ALLOW_PLACEHOLDER_AD = true;   // set to false once real ads work: otherwise web/old-APK users can get +calls from the 15 s countdown
+/* Real ads inside the Android APK: Kotlin object AdBridge (registered as "AndroidAds") shows a Unity rewarded ad,
+   then calls window.onRewardedAdResult(true|false) back into the page. */
+function androidAd(){
+  return new Promise(res=>{
+    let done = false;
+    const fin = v=>{ if(done) return; done = true; clearTimeout(to); window.onRewardedAdResult = null; res(v); };
+    const to = setTimeout(()=>fin(false), 120000);
+    window.onRewardedAdResult = ok => fin(!!ok);
+    try{ window.AndroidAds.showRewardedAd(); }catch{ fin(false); }
+  });
+}
 function sbOverlay(build){
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px';
@@ -780,8 +792,10 @@ async function runAd(){
   try{
     const a = await adPost({action:'ad_start'});
     if(!a.ok){ aiQSet(a.d); toast('ကြော်ငြာ မရနိုင်တော့ပါ'); return false; }
-    const watched = await (window.SBRewardedAd ? window.SBRewardedAd() : placeholderAd());
-    if(!watched) return false;
+    const watched = await (window.SBRewardedAd ? window.SBRewardedAd()
+      : (window.AndroidAds && window.AndroidAds.showRewardedAd) ? androidAd()
+      : ALLOW_PLACEHOLDER_AD ? placeholderAd() : Promise.resolve(false));
+    if(!watched){ toast('ကြော်ငြာ မပြီးခဲ့ပါ (သို့) မရနိုင်သေးပါ — ဆုမရပါ'); return false; }
     const r = await adPost({action:'reward'});
     if(r.ok){ aiQSet(r.d); toast('🎉 AI +'+(r.d.adBonus||5)+' ခါ ရပါပြီ'); return true; }
     toast(r.d.error==='too_early' ? 'ကြော်ငြာ အဆုံးထိ မကြည့်ရသေးပါ' : 'ကြော်ငြာ ဆုလာဘ် မရပါ — ပြန်စမ်းပါ');
@@ -804,6 +818,13 @@ function offerAd(d){
   }).finally(()=>{ adOffer = null; });
   return adOffer;
 }
+/* tell the Android shell whether ads (banner + rewarded) are allowed for this user: false for Kids and when logged out */
+let _adsOn = null;
+function syncAdsEnabled(){
+  const on = adsAllowed();
+  if(on !== _adsOn && window.AndroidAds && window.AndroidAds.setAdsEnabled){ _adsOn = on; try{ window.AndroidAds.setAdsEnabled(on); }catch{} }
+}
+setInterval(syncAdsEnabled, 1500); setTimeout(syncAdsEnabled, 300);
 document.addEventListener('click', e=>{
   const p = e.target.closest && e.target.closest('.aiq');
   if(p && AIQ.limit!=null && AIQ.limit-AIQ.used<=3 && adsAvailable()) offerAd({adsLeft:AIQ.adsLeft, adBonus:AIQ.adBonus});
