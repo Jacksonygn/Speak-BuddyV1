@@ -713,17 +713,19 @@ function addReplay(b, text, vi=0, pitch=1){
 
 /* ---------- LLM calls ---------- */
 /* ---------- daily AI quota (numbers come from the server) ---------- */
-const AIQ = {used:null, limit:null, at:0};
-function aiQSet(d){ if(d && typeof d.limit==='number' && typeof d.used==='number'){ AIQ.used = d.used; AIQ.limit = d.limit; AIQ.at = Date.now(); aiQRender(); } }
+const AIQ = {used:null, limit:null, at:0, adsLeft:0, adBonus:5};
+function aiQSet(d){ if(d && typeof d.limit==='number' && typeof d.used==='number'){ AIQ.used = d.used; AIQ.limit = d.limit; AIQ.at = Date.now(); AIQ.adsLeft = d.adsLeft||0; AIQ.adBonus = d.adBonus||5; aiQRender(); } }
 function aiQRender(){
   const left = AIQ.limit==null ? null : Math.max(0, AIQ.limit - AIQ.used);
   document.querySelectorAll('.aiq').forEach(e=>{
-    e.textContent = left==null ? '' : '🤖 '+left+' / '+AIQ.limit+' ကျန်';
+    const adOk = left!=null && left<=3 && adsAvailable();
+    e.textContent = left==null ? '' : '🤖 '+left+' / '+AIQ.limit+' ကျန်' + (adOk ? ' · ▶ +'+AIQ.adBonus : '');
+    e.style.cursor = adOk ? 'pointer' : '';
     e.style.display = left==null ? 'none' : '';
     e.classList.toggle('low', left!=null && left<=3);
   });
   const q = document.getElementById('prQuota');
-  if(q) q.textContent = left==null ? 'AI သုံးခွင့် စစ်နေသည်…' : 'ဒီနေ့ သုံးပြီး '+AIQ.used+' ခါ · ကျန် '+left+' ခါ (စုစုပေါင်း '+AIQ.limit+') — မနက် ၆:၃၀ (မြန်မာအချိန်) မှာ ပြန်စမယ်';
+  if(q) q.textContent = left==null ? 'AI သုံးခွင့် စစ်နေသည်…' : 'ဒီနေ့ သုံးပြီး '+AIQ.used+' ခါ · ကျန် '+left+' ခါ (စုစုပေါင်း '+AIQ.limit+') — မနက် ၆:၃၀ (မြန်မာအချိန်) မှာ ပြန်စမယ်' + (adsAvailable() ? ' · ▶ ကြော်ငြာကြည့်ရင် +'+AIQ.adBonus+' ခါ (ဒီနေ့ '+AIQ.adsLeft+' ခါ ကျန်)' : '');
 }
 async function fetchQuota(force){
   if(!SB.user || (!force && Date.now()-AIQ.at < 30000)) return;
@@ -733,6 +735,79 @@ async function fetchQuota(force){
     if(r.ok) aiQSet(await r.json());
   }catch{}
 }
+
+/* ---------- rewarded ads: out of free calls -> watch an ad -> extra calls, and the SAME request continues ---------- */
+const ADS_AGES = ['teens','adults'];            // Kids (under 13) never see ads
+const adsAllowed = () => !!(SB.user && ADS_AGES.includes(SB.user.age));
+const adsAvailable = () => adsAllowed() && AIQ.adsLeft > 0;
+/* Plug a real rewarded-ad SDK in here: set window.SBRewardedAd = () => Promise<boolean> (true only when the ad was watched to the end).
+   Until then a clearly-labelled placeholder with a countdown is shown. */
+const AD_SECONDS = 15;
+function sbOverlay(build){
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px';
+  const card = document.createElement('div');
+  card.style.cssText = 'background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px';
+  ov.appendChild(card); build(card, ()=>ov.remove()); document.body.appendChild(ov);
+}
+function sbBtn(label, primary, fn){
+  const b = document.createElement('button'); b.className = 'btn' + (primary ? ' pri primary' : ''); b.textContent = label; b.onclick = fn;
+  if(primary) b.style.cssText = 'background:var(--pri);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:15px';
+  else b.style.cssText = 'background:transparent;color:var(--mut);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;font-size:15px';
+  return b;
+}
+function placeholderAd(){
+  return new Promise(res=>{
+    sbOverlay((card, close)=>{
+      const t = document.createElement('div'); t.textContent = '📺 ကြော်ငြာ (စမ်းသပ်ပုံစံ)'; t.style.fontWeight = '600';
+      const n = document.createElement('div'); n.style.cssText = 'font-size:40px;font-weight:700'; n.textContent = AD_SECONDS;
+      const h = document.createElement('div'); h.style.cssText = 'font-size:13px;color:var(--mut)'; h.textContent = 'အဆုံးထိ စောင့်ပါ — ပိတ်လိုက်ရင် အကြိမ်ရေ မရပါ';
+      const done = sbBtn('ပြီးပြီ ✓', true, ()=>{ close(); res(true); }); done.disabled = true; done.style.opacity = .4;
+      const x = sbBtn('ပိတ်မယ်', false, ()=>{ clearInterval(iv); close(); res(false); });
+      card.append(t, n, h, done, x);
+      let left = AD_SECONDS;
+      const iv = setInterval(()=>{ left--; n.textContent = Math.max(0,left); if(left<=0){ clearInterval(iv); done.disabled = false; done.style.opacity = 1; h.textContent = 'ကြည့်ပြီးပါပြီ'; } }, 1000);
+    });
+  });
+}
+async function adPost(body){
+  const token = await SB.token(); if(!token) throw new Error('login');
+  const r = await fetch(SB.api, {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}, body:JSON.stringify(body)});
+  let d = {}; try{ d = await r.json(); }catch{}
+  return {ok:r.ok, d};
+}
+async function runAd(){
+  try{
+    const a = await adPost({action:'ad_start'});
+    if(!a.ok){ aiQSet(a.d); toast('ကြော်ငြာ မရနိုင်တော့ပါ'); return false; }
+    const watched = await (window.SBRewardedAd ? window.SBRewardedAd() : placeholderAd());
+    if(!watched) return false;
+    const r = await adPost({action:'reward'});
+    if(r.ok){ aiQSet(r.d); toast('🎉 AI +'+(r.d.adBonus||5)+' ခါ ရပါပြီ'); return true; }
+    toast(r.d.error==='too_early' ? 'ကြော်ငြာ အဆုံးထိ မကြည့်ရသေးပါ' : 'ကြော်ငြာ ဆုလာဘ် မရပါ — ပြန်စမ်းပါ');
+  }catch{ toast('အင်တာနက် ချိတ်ဆက်မှု မရပါ — ပြန်စမ်းပါ'); }
+  return false;
+}
+let adOffer = null;
+function offerAd(d){
+  if(!adsAllowed() || !(d && d.adsLeft > 0)) return Promise.resolve(false);
+  if(adOffer) return adOffer;                      // several calls hit the limit at once -> one dialog
+  adOffer = new Promise(res=>{
+    sbOverlay((card, close)=>{
+      const t = document.createElement('div'); t.style.fontWeight = '600'; t.textContent = '🤖 ဒီနေ့ AI အကြိမ် ပြည့်သွားပါပြီ';
+      const m = document.createElement('div'); m.style.cssText = 'font-size:14px;color:var(--mut)';
+      m.textContent = 'ကြော်ငြာတစ်ခု ကြည့်ရင် AI +'+(d.adBonus||5)+' ခါ ရပါမယ် (ဒီနေ့ '+d.adsLeft+' ခါ ကျန်)။ ကြည့်ပြီးရင် ခုပြောနေတဲ့နေရာကနေ ဆက်သွားပါမယ်။';
+      const go = sbBtn('▶ ကြော်ငြာကြည့်မယ်', true, async()=>{ close(); res(await runAd()); });
+      const no = sbBtn('နောက်မှ', false, ()=>{ close(); res(false); });
+      card.append(t, m, go, no);
+    });
+  }).finally(()=>{ adOffer = null; });
+  return adOffer;
+}
+document.addEventListener('click', e=>{
+  const p = e.target.closest && e.target.closest('.aiq');
+  if(p && AIQ.limit!=null && AIQ.limit-AIQ.used<=3 && adsAvailable()) offerAd({adsLeft:AIQ.adsLeft, adBonus:AIQ.adBonus});
+});
 async function callLLM(provider, system, messages){
   const token = await SB.token();
   if(!token) throw new Error('Log in သက်တမ်းကုန်သွားပြီ — ပြန် Log in လုပ်ပါ');
@@ -743,7 +818,7 @@ async function callLLM(provider, system, messages){
   let d = {}; try{ d = await res.json(); }catch{}
   if(res.ok){ aiQSet(d); return String(d.text||'').trim(); }
   if(res.status===401) throw new Error('Server က Log in ကို မစစ်နိုင်ပါ (401) — Cloudflare Worker ထဲက SUPABASE_URL နဲ့ SUPABASE_ANON_KEY ကို စစ်ပါ');
-  if(res.status===429 || d.error==='limit'){ aiQSet(d); }
+  if(res.status===429 || d.error==='limit'){ aiQSet(d); if(await offerAd(d)) return callLLM(provider, system, messages); }
   if(res.status===429 || d.error==='limit') throw new Error('ဒီနေ့အတွက် AI သုံးခွင့် ပြည့်သွားပါပြီ — မနက်ဖြန် ပြန်လာပါ (သို့) 👑 Plus ကြည့်ပါ');
   if(res.status===503 || d.error==='busy') throw new Error('AI အလုပ်များနေပါတယ် — ခဏနေမှ ပြန်စမ်းပါ');
   if(res.status===403 || d.error==='banned') throw new Error('ဒီ account ကို ပိတ်ထားပါတယ်');
@@ -812,6 +887,7 @@ async function speak(text, vi=0, pitch=1, onChar){
       let timer = null, t0 = Date.now(), gotB = false;
       const stopT = ()=>{ if(timer){ clearInterval(timer); timer = null; } };
       if(onChar){
+        // real word boundaries when the voice reports them, otherwise a time-based estimate
         u.onboundary = e=>{ if(e.name && e.name!=='word') return; gotB = true; stopT(); onChar(base + e.charIndex); };
         const msPer = 70 / cfg.rate;
         timer = setInterval(()=>{
@@ -825,7 +901,6 @@ async function speak(text, vi=0, pitch=1, onChar){
     });
   }
 }
-
 function stopSpeak(){
   speakToken++;
   if(window.Android && window.Android.stopSpeaking) window.Android.stopSpeaking();
